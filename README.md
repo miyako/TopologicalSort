@@ -26,10 +26,14 @@ details and examples.
 
 ## Status
 
-The source host fixture, compilation, packaging and compiled-host acceptance
-are exercised locally. The release pipeline also runs native macOS Intel/ARM
-and Windows x64 CLI jobs and the signing gates from `release-policy.json`.
+The source host fixture and compilation are exercised locally. The release
+pipeline runs native macOS Intel/ARM and Windows x64 CLI jobs, packaging,
+compiled-host acceptance and the signing gates from `release-policy.json`.
 `DESIGN.md` is the full specification.
+
+| Command | Output |
+| --- | --- |
+| `toposort --version` | `{"protocol":1,"version":"0.1.0"}` |
 
 ## Tests
 
