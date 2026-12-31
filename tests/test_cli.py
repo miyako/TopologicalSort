@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 STARTERS = ROOT / "cli-starters"
 ERROR = (
     b'{"protocol":1,"error":{"code":"invalid_arguments","message":'
-    b'"expected greet --name <non-empty UTF-8 name> or --version"}}\n'
+    b'"expected sort --format json|int32 --input F --output F [--nodes N --levels F] [--threads N]"}}\n'
 )
 
 
@@ -129,43 +129,96 @@ class ContractTests:
         self.assertEqual(result.stdout, stdout)
         self.assertEqual(result.stderr, stderr)
 
+    def run_sort(self, graph, arguments=()):
+        with tempfile.TemporaryDirectory(prefix="sort-") as directory:
+            folder = Path(directory)
+            source = folder / "graph.json"
+            output = folder / "result.json"
+            source.write_text(json.dumps(graph, ensure_ascii=False), encoding="utf-8")
+            result = subprocess.run(
+                [os.fspath(self.executable), "sort", "--format", "json",
+                 "--input", str(source), "--output", str(output), *arguments],
+                capture_output=True, timeout=10,
+            )
+            payload = json.loads(output.read_text(encoding="utf-8")) if output.exists() else None
+            return result, payload
+
     def test_version(self):
         self.assert_result(["--version"], 0, b'{"protocol":1,"version":"0.1.0"}\n', b"")
 
-    def test_name(self):
-        self.assertIn(" ", str(self.executable))
-        name = '😀 "quoted" \\backslash; \'$()\''
-        self.assert_result(
-            ["greet", "--name", name], 0,
-            json_line({"protocol": 1, "message": "Hello, " + name + "!"}), b"",
+    def test_sort_json(self):
+        result, payload = self.run_sort(
+            {"nodes": ["z", "a"], "edges": [["a", "b"], ["b", "z"]]}
         )
+        self.assertEqual(result.returncode, 0)
+        self.assertEqual(result.stderr, b"")
+        self.assertEqual(json.loads(result.stdout), {
+            "protocol": 1, "acyclic": True, "nodes": 3, "edges": 2})
+        self.assertEqual(payload, {"order": ["a", "b", "z"], "levels": [0, 1, 2, 3]})
 
-    def test_names(self):
-        names = [
-            "World", "two words", " ", " leading and trailing ",
-            "世界 café 😀", 'a"b\\c', "line\nbreak", "\t\r\b\f",
-            "".join(chr(value) for value in range(1, 32)),
-            "<>&/\u2028\u2029", "\u007f\u0080\u07ff\u0800\uffff\U0010ffff",
-            "--version", "$(echo not-executed); `echo nope`",
-        ]
-        for name in names:
-            with self.subTest(name=name):
-                self.assert_result(
-                    ["greet", "--name", name], 0,
-                    json_line({"protocol": 1, "message": "Hello, " + name + "!"}), b"",
-                )
+    def test_sort_integer_ids_and_isolated_nodes(self):
+        result, payload = self.run_sort({"nodes": [5, 3], "edges": []})
+        self.assertEqual(result.returncode, 0)
+        self.assertEqual(json.loads(result.stdout), {
+            "protocol": 1, "acyclic": True, "nodes": 2, "edges": 0})
+        self.assertEqual(payload, {"order": [5, 3], "levels": [0, 2]})
+
+    def test_sort_reports_a_cycle(self):
+        result, payload = self.run_sort(
+            {"edges": [["a", "b"], ["b", "c"], ["c", "a"], ["c", "d"]]}
+        )
+        self.assertEqual(result.returncode, 0)
+        self.assertEqual(json.loads(result.stdout), {
+            "protocol": 1, "acyclic": False, "nodes": 4, "edges": 4})
+        self.assertEqual(payload, {"order": ["b", "c", "a"], "levels": []})
+
+    def test_sort_reads_stdin(self):
+        result = subprocess.run(
+            [os.fspath(self.executable), "sort", "--format", "json",
+             "--input", "-", "--output", "-"],
+            input=b'{"edges":[["a","b"]]}',
+            capture_output=True, timeout=10,
+        )
+        self.assertEqual(result.returncode, 0)
+        self.assertEqual(result.stderr, b"")
+        self.assertEqual(json.loads(result.stdout), {
+            "protocol": 1, "acyclic": True, "nodes": 2, "edges": 1})
+
+    def test_sort_int32(self):
+        import struct
+        with tempfile.TemporaryDirectory(prefix="sort-") as directory:
+            folder = Path(directory)
+            source = folder / "edges.bin"
+            output = folder / "order.bin"
+            levels = folder / "levels.bin"
+            source.write_bytes(b"".join(
+                struct.pack("<II", a, b) for a, b in [(0, 1), (1, 2), (0, 2)]))
+            result = subprocess.run(
+                [os.fspath(self.executable), "sort", "--format", "int32",
+                 "--input", str(source), "--output", str(output),
+                 "--levels", str(levels), "--nodes", "3", "--threads", "2"],
+                capture_output=True, timeout=10,
+            )
+            self.assertEqual(result.returncode, 0)
+            self.assertEqual(result.stderr, b"")
+            self.assertEqual(json.loads(result.stdout), {
+                "protocol": 1, "acyclic": True, "nodes": 3, "edges": 3})
+            self.assertEqual(output.read_bytes(), struct.pack("<III", 0, 1, 2))
+            self.assertEqual(levels.read_bytes(), struct.pack("<IIII", 0, 1, 2, 3))
 
     def test_invalid_arguments(self):
         cases = [
-            [], [""], ["unknown"], ["greet"], ["greet", "--name"],
-            ["greet", "--name", ""], ["greet", "World"],
-            ["greet", "--name=World"], ["greet", "--unknown", "World"],
-            ["greet", "--name", "World", "--name", "Again"],
-            ["greet", "--name", "World", "extra"],
-            ["--name", "World", "greet"], ["greet", "--version"],
+            [], [""], ["unknown"], ["sort"], ["sort", "--format"],
+            ["sort", "--format", "json", "--input", "x", "--output", "y", "--nodes", "1"],
+            ["sort", "--format", "json", "--input", "", "--output", "y"],
+            ["sort", "--format", "xml", "--input", "x", "--output", "y"],
+            ["sort", "--format=json", "--input", "x", "--output", "y"],
+            ["SORT", "--format", "json", "--input", "x", "--output", "y"],
+            ["sort", "--Format", "json", "--input", "x", "--output", "y"],
+            ["sort", "--format", "json", "--input", "x", "--output", "y", "extra"],
+            ["--name", "World", "sort"], ["sort", "--version"],
             ["--version", "extra"], ["--version", "--version"],
-            ["greet", "--name", "World", "--version"],
-            ["GREET", "--name", "World"], ["greet", "--Name", "World"],
+            ["sort", "--format", "json", "--input", "x", "--output", "y", "--version"],
         ]
         for arguments in cases:
             with self.subTest(arguments=arguments):
@@ -181,10 +234,10 @@ class ContractTests:
         ]
         for value in malformed:
             for arguments in (
-                [b"greet", b"--name", value],
-                [value, b"--name", b"World"],
-                [b"greet", value, b"World"],
+                [value],
                 [b"--version", value],
+                [value, b"sort"],
+                [b"sort", value],
             ):
                 with self.subTest(arguments=arguments):
                     self.assert_result(arguments, 2, b"", ERROR)

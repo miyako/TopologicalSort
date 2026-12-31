@@ -3,18 +3,40 @@
   "feature": {
     "casesPath": "/cases",
     "cases": [
-      {"stdout": "{\"protocol\":1,\"message\":\"Hello, world!\"}\n", "stderr": "", "exitCode": 0, "value": {"protocol": 1, "message": "Hello, world!"}},
-      {"stdout": "{\"protocol\":1,\"message\":\"Hello, path with spaces!\"}\n", "stderr": "", "exitCode": 0, "value": {"protocol": 1, "message": "Hello, path with spaces!"}},
-      {"stdout": "{\"protocol\":1,\"message\":\"Hello, quote \\\" and \\\\ slash!\"}\n", "stderr": "", "exitCode": 0, "value": {"protocol": 1, "message": "Hello, quote \" and \\ slash!"}},
-      {"stdout": "{\"protocol\":1,\"message\":\"Hello, line\\nbreak!\"}\n", "stderr": "", "exitCode": 0, "value": {"protocol": 1, "message": "Hello, line\nbreak!"}},
-      {"stdout": "{\"protocol\":1,\"message\":\"Hello, 日本語!\"}\n", "stderr": "", "exitCode": 0, "value": {"protocol": 1, "message": "Hello, 日本語!"}},
-      {"stdout": "{\"protocol\":1,\"message\":\"Hello, $() ; & % !!\"}\n", "stderr": "", "exitCode": 0, "value": {"protocol": 1, "message": "Hello, $() ; & % !!"}}
+      {
+        "stdout": "{\"protocol\":1,\"acyclic\":true,\"nodes\":3,\"edges\":2}\n",
+        "stderr": "",
+        "exitCode": 0,
+        "value": {"protocol": 1, "acyclic": true, "nodes": 3, "edges": 2, "order": ["night", "day", "sun"], "levels": [0, 1, 2, 3]}
+      },
+      {
+        "stdout": "{\"protocol\":1,\"acyclic\":true,\"nodes\":3,\"edges\":1}\n",
+        "stderr": "",
+        "exitCode": 0,
+        "value": {"protocol": 1, "acyclic": true, "nodes": 3, "edges": 1, "order": ["a", "b", "c"], "levels": [0, 2, 3]}
+      },
+      {
+        "stdout": "{\"protocol\":1,\"acyclic\":true,\"nodes\":3,\"edges\":2}\n",
+        "stderr": "",
+        "exitCode": 0,
+        "value": {"protocol": 1, "acyclic": true, "nodes": 3, "edges": 2, "order": [3, 1, 2], "levels": [0, 1, 2, 3]}
+      },
+      {
+        "stdout": "{\"protocol\":1,\"acyclic\":true,\"nodes\":3,\"edges\":3}\n",
+        "stderr": "",
+        "exitCode": 0,
+        "value": {"protocol": 1, "acyclic": true, "nodes": 3, "edges": 3, "order": "AAAAAAEAAAACAAAA", "levels": "AAAAAAEAAAACAAAAAwAAAA=="}
+      }
     ],
     "assertions": [
+      {"path": "/cycle/ok", "equals": false},
+      {"path": "/cycle/exitCode", "equals": 0},
+      {"path": "/cycle/error/code", "equals": "cycle_detected"},
+      {"path": "/cycle/error/cycle", "equals": ["b", "c", "a"]},
       {"path": "/invalid/ok", "equals": false},
       {"path": "/invalid/exitCode", "equals": 2},
       {"path": "/invalid/stdout", "equals": ""},
-      {"path": "/invalid/stderr", "equals": "{\"protocol\":1,\"error\":{\"code\":\"invalid_arguments\",\"message\":\"expected greet --name <non-empty UTF-8 name> or --version\"}}\n"},
+      {"path": "/invalid/stderr", "equals": "{\"protocol\":1,\"error\":{\"code\":\"invalid_input\",\"message\":\"malformed JSON graph\"}}\n"},
       {"path": "/invalid/error/code", "equals": "cli_error"},
       {"path": "/version/ok", "equals": true},
       {"path": "/version/stdout", "equals": "{\"protocol\":1,\"version\":\"0.1.0\"}\n"},
@@ -59,9 +81,18 @@
     ]
   },
   "execution": {
-    "successPaths": ["/fileArgument", "/folderArgument", "/renamedExecutable"],
+    "successPaths": ["/fileArgument", "/renamedExecutable"],
     "assertions": [
       {"path": "/renamedExecutable", "equals": {"ok": true, "stdout": "{\"protocol\":1,\"version\":\"0.1.0\"}\n", "stderr": "", "exitCode": 0}},
+      {"path": "/fileArgument/ok", "equals": true},
+      {"path": "/fileArgument/exitCode", "equals": 0},
+      {"path": "/fileArgument/stdout", "equals": "{\"protocol\":1,\"acyclic\":true,\"nodes\":3,\"edges\":2}\n"},
+      {"path": "/folderArgument/ok", "equals": false},
+      {"path": "/folderArgument/exitCode", "equals": 2},
+      {"path": "/folderArgument/stdout", "equals": ""},
+      {"path": "/folderArgument/stderr", "equals": "{\"protocol\":1,\"error\":{\"code\":\"io_error\",\"message\":\"cannot write output\"}}\n"},
+      {"path": "/folderArgument/error/code", "equals": "cli_error"},
+      {"path": "/folderArgument/error/message", "equals": "{\"protocol\":1,\"error\":{\"code\":\"io_error\",\"message\":\"cannot write output\"}}\n"},
       {"path": "/missing/ok", "equals": false},
       {"path": "/missing/error/code", "equals": "missing_executable"},
       {"path": "/missing/exitCode", "absent": true},

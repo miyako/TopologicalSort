@@ -14,6 +14,67 @@
     },
     {
       "args": [
+        "sort",
+        "--format",
+        "json",
+        "--input",
+        "-",
+        "--output",
+        "-"
+      ],
+      "stdin": "{\"nodes\":[\"a\",\"b\",\"c\"],\"edges\":[[\"a\",\"b\"],[\"a\",\"c\"],[\"b\",\"c\"]]}\n",
+      "exitCode": 0,
+      "stdout": {
+        "protocol": 1,
+        "acyclic": true,
+        "nodes": 3,
+        "edges": 3
+      },
+      "stderr": ""
+    },
+    {
+      "args": [
+        "sort",
+        "--format",
+        "json",
+        "--input",
+        "-",
+        "--output",
+        "-"
+      ],
+      "stdin": "{\"edges\":[[\"a\",\"b\"],[\"b\",\"c\"],[\"c\",\"a\"]]}\n",
+      "exitCode": 0,
+      "stdout": {
+        "protocol": 1,
+        "acyclic": false,
+        "nodes": 3,
+        "edges": 3
+      },
+      "stderr": ""
+    },
+    {
+      "args": [
+        "sort",
+        "--format",
+        "json",
+        "--input",
+        "-",
+        "--output",
+        "-"
+      ],
+      "stdin": "{\"edges\":[[1]]}\n",
+      "exitCode": 2,
+      "stdout": "",
+      "stderr": {
+        "protocol": 1,
+        "error": {
+          "code": "invalid_input",
+          "message": "malformed JSON graph"
+        }
+      }
+    },
+    {
+      "args": [
         "unknown"
       ],
       "exitCode": 2,

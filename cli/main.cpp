@@ -296,6 +296,19 @@ template <class Container> Container read_file(const Path& path) {
     return data;
 }
 
+// "-" as --input reads the whole payload from standard input. Binary mode
+// expects the same little-endian Int32 edge pairs as a file.
+std::string read_stdin() {
+    std::string data;
+    char buffer[65536];
+    while (std::cin) {
+        std::cin.read(buffer, sizeof buffer);
+        data.append(buffer, static_cast<std::size_t>(std::cin.gcount()));
+    }
+    if (std::cin.bad()) throw Failure("io_error", "cannot read input");
+    return data;
+}
+
 void write_file(const Path& path, const void* data, std::size_t size) {
     std::ofstream out(path, std::ios::binary | std::ios::trunc);
     out.write(static_cast<const char*>(data), static_cast<std::streamsize>(size));
@@ -342,23 +355,33 @@ int run(const std::vector<std::string>& args) {
     uint32_t n = 0;
     if (binary) {  // little-endian int32 pairs, ids 0 .. nodes-1
         n = static_cast<uint32_t>(number(nodes, kMax));
-        edges = read_file<std::vector<Edge>>(std::filesystem::u8path(input));
+        if (input == "-") {
+            const std::string raw = read_stdin();
+            if (raw.size() % sizeof(Edge)) bad("input size is invalid");
+            edges.resize(raw.size() / sizeof(Edge));
+            if (!raw.empty()) std::memcpy(edges.data(), raw.data(), raw.size());
+        } else {
+            edges = read_file<std::vector<Edge>>(std::filesystem::u8path(input));
+        }
         if (edges.size() > kMax) throw Failure("limit_exceeded", "too many edges");
         for (const Edge& e : edges)
             if (e.from >= n || e.to >= n) bad("edge endpoint outside 0..nodes-1");
     } else {
-        text = read_file<std::string>(std::filesystem::u8path(input));
+        text = input == "-" ? read_stdin() : read_file<std::string>(std::filesystem::u8path(input));
         edges = Parser(text, ids).graph();
         n = static_cast<uint32_t>(ids.names.size());
     }
     const Sorted result = kahn(n, edges, threads);
 
-    const Path out = std::filesystem::u8path(output);
+    // "-" as --output suppresses the result file; stdout still carries only
+    // the summary envelope, so a caller can inspect the counts without paths.
+    const bool discard = output == "-";
+    const Path out = discard ? Path() : std::filesystem::u8path(output);
     if (binary) {
-        write_file(out, result.order.data(), result.order.size() * 4);
-        if (!levels.empty())
+        if (!discard) write_file(out, result.order.data(), result.order.size() * 4);
+        if (!levels.empty() && levels != "-")
             write_file(std::filesystem::u8path(levels), result.levels.data(), result.levels.size() * 4);
-    } else {
+    } else if (!discard) {
         std::string json = "{\"order\":[";
         for (std::size_t i = 0; i < result.order.size(); ++i) {
             if (i) json += ',';

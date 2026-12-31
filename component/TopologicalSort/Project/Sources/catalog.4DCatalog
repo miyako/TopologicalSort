@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE base SYSTEM "http://www.4d.com/dtd/2007/base.dtd">
-<base name="toposort" uuid="5549A66728B3556EB3D1304BFEC752D9" collation_locale="en">
+<base name="TopologicalSort" uuid="3DB069F0E7395257AA2B9D053B26BB16" collation_locale="en">
   <schema name="DEFAULT_SCHEMA"/>
   <base_extra><journal_file journal_file_enabled="false"/></base_extra>
 </base>

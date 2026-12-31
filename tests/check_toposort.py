@@ -1,7 +1,7 @@
 import json, random, subprocess, struct, array, sys, time, os
 import tempfile
 D=tempfile.mkdtemp()+os.sep
-EXE=os.path.abspath(sys.argv[1])
+EXE=os.path.abspath(sys.argv[1] if len(sys.argv)>1 else 'build/macos-arm64/toposort')
 def run(exe,*a):
     return subprocess.run([EXE,*a],capture_output=True,text=True)
 def has_cycle(n,edges):
@@ -37,13 +37,13 @@ for t in range(600):
         if t%3 and a!=b: a,b=min(a,b),max(a,b); edges.append((perm[a],perm[b]))
         elif not t%3: edges.append((a,b))
     check('asan' if t<300 else 'toposort',n,edges,1+t%4)
-check('asan',0,[],1); check('asan',5,[],4)
+check(EXE,0,[],1); check(EXE,5,[],4)
 # wide levels, above the parallel threshold
 n=30000; edges=[(random.randrange(10000),10000+random.randrange(10000)) for _ in range(100000)]+[(10000+random.randrange(10000),20000+random.randrange(10000)) for _ in range(100000)]
-ref=check('toposort',n,edges,1)
-for exe,th in [('toposort',4),('tsan',4),('tsan',8),('asan',3)]: assert check(exe,n,edges,th)==ref,(exe,th)
+ref=check(EXE,n,edges,1)
+for th in (2,4,8,1): assert check(EXE,n,edges,th)==ref,th
 # JSON path
-def js(text,exe='asan'):
+def js(text,exe=EXE):
     open(D+'in.json','w',encoding='utf-8').write(text)
     r=run(exe,'sort','--format','json','--input',D+'in.json','--output',D+'o.json')
     return r, (json.load(open(D+'o.json')) if r.returncode==0 else None)
@@ -54,5 +54,5 @@ r,o=js('{"edges":[]}'); assert o=={"order":[],"levels":[0]},o
 r,o=js('{"edges":[['+'],['.join(f'{i},{i+1}' for i in range(5000))+']]}'); assert o['order']==list(range(5001))
 for bad in ['','[]','{"edges":[[1]]}','{"edges":[[1.5,2]]}','{"edges":[[1,null]]}','{"edges":[{"from":1}]}','{"edges":[[1,2]]}x','{"edges":[["a','{"edges":[["a\\']:
     r,_=js(bad); assert r.returncode==2 and json.loads(r.stderr)['error']['code']=='invalid_input',(bad,r.stderr)
-assert run('asan','sort').returncode==2 and run('asan','--version').returncode==0
+assert run(EXE,'sort').returncode==2 and run(EXE,'--version').returncode==0
 print('ALL PASS')

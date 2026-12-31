@@ -1,7 +1,7 @@
-# toposort
+# TopologicalSort
 
 A 4D component (CLI-backed, from miyako/4d-component-template) that runs Kahn's
-topological sort in C++17. API: [DAG](component/toposort/Documentation/Classes/DAG.md).
+topological sort in C++17. API: [DAG](component/TopologicalSort/Documentation/Classes/DAG.md).
 
 ## Design
 
@@ -18,12 +18,41 @@ topological sort in C++17. API: [DAG](component/toposort/Documentation/Classes/D
 stdout: `{"protocol":1,"acyclic":bool,"nodes":N,"edges":M}`. The output file holds the
 order, or one cycle when `acyclic` is false.
 
+## Host API
+
+`cs.Toposort.DAG` exposes `version()`, `sort(edges; options)` and
+`sortBlob(edges; nodeCount; options)`. See the class documentation for the
+details and examples.
+
 ## Status
 
-Tested on Linux x64 (g++ 13): randomized correctness, ASan/UBSan, TSan
-(`python3 tests/check_toposort.py <binary>`). Not yet done:
+The source host fixture, compilation, packaging and compiled-host acceptance
+are exercised locally. The release pipeline also runs native macOS Intel/ARM
+and Windows x64 CLI jobs and the signing gates from `release-policy.json`.
+`DESIGN.md` is the full specification.
 
-* Compiling or running any 4D code; macOS and Windows builds.
-* Parallel speed-up: the test machine had one core.
-* Template host fixtures (`Smoke.4dm`, `contract.json`), `tests/test_cli.py` and a
-  success vector in `tests/cli-contract.json` still need to replace the greeting ones.
+## Tests
+
+```
+python3 -m unittest discover -s tests -v
+python3 tests/check_toposort.py build/macos-arm64/toposort
+python3 scripts/test_4d.py --root . --tool4d <tool4d>
+python3 scripts/compile_component.py --root . --tool4d <tool4d>
+python3 scripts/package_component.py --root . --repository miyako/TopologicalSort --tag 0.1.0 --unpack-test
+```
+
+## Release conventions
+
+Component tags are prefix-free SemVer, for example `0.1.0`, never `v0.1.0`.
+They are independent of [Follow 4D version](https://blog.4d.com/follow-4d-version-a-smarter-way-to-manage-your-dependencies/)
+host-aligned tags such as `20.2.3` for LTS and `20R3.2` for R releases.
+
+```json
+{"tag": "0.1.0"}
+```
+
+Signing follows `release-policy.json`; the six Apple secret names are set through
+the user-owned-credential-setup-and-reuse procedure
+(`scripts/set-release-secrets.sh`). The workflow contract is checked by
+`scripts/workflow_contract.py` against `workflow-contract.json` with
+`tooling/requirements-workflow.txt` installed.
