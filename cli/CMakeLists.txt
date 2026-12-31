@@ -1,0 +1,16 @@
+cmake_minimum_required(VERSION 3.16)
+set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0" CACHE STRING "Minimum supported macOS")
+set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+project(toposort LANGUAGES CXX)
+
+find_package(Threads REQUIRED)
+add_executable(toposort main.cpp)
+target_link_libraries(toposort PRIVATE Threads::Threads)
+target_compile_features(toposort PRIVATE cxx_std_17)
+set_target_properties(toposort PROPERTIES CXX_EXTENSIONS OFF
+  INTERPROCEDURAL_OPTIMIZATION_RELEASE ON)
+if(MSVC)
+  target_compile_options(toposort PRIVATE /utf-8)
+elseif(MINGW)
+  target_link_options(toposort PRIVATE -municode)
+endif()
