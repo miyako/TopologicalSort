@@ -109,7 +109,7 @@ class WindowsSigningTests(unittest.TestCase):
             "workflow_ref": "owner/example-component/.github/workflows/build.yml@refs/heads/main",
             "service_workflow_ref": (
                 "miyako/4d-windows-signing/.github/workflows/sign-windows.yml"
-                "@64b109de5473650452815bffe045dc2006abfaf4"),
+                "@fd15df21490d1c9f8fbc4f739632227161089aba"),
             "ref": "refs/heads/main",
             "event": "workflow_dispatch",
             "commit": self.revision,

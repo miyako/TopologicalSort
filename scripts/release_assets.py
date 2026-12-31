@@ -47,7 +47,7 @@ def verify_windows_signing(manifest, config, repository, revision):
         raise ValueError("Windows signing provenance is incomplete")
     service_ref = (
         "miyako/4d-windows-signing/.github/workflows/sign-windows.yml"
-        "@64b109de5473650452815bffe045dc2006abfaf4"
+        "@fd15df21490d1c9f8fbc4f739632227161089aba"
     )
     if (signing["service_workflow_ref"] != service_ref
             or signing["policy_ref"] != "miyako/4d-windows-signing@refs/heads/main"
