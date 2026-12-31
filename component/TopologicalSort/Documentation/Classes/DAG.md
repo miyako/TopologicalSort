@@ -55,6 +55,11 @@ already exist in binary form.
 `order[levels[i]]` up to `order[levels[i+1]-1]` form level `i`. Nodes in one level
 do not depend on each other, so a host can dispatch them to preemptive workers.
 
+## Version
+
+`version()` runs `toposort --version` and returns
+`{"protocol":1,"version":"0.1.0"}` in `value` on success.
+
 ## Errors
 
 `ok:False` with `error.code`:
