@@ -39,10 +39,10 @@
       {"path": "/invalid/stderr", "equals": "{\"protocol\":1,\"error\":{\"code\":\"invalid_input\",\"message\":\"malformed JSON graph\"}}\n"},
       {"path": "/invalid/error/code", "equals": "cli_error"},
       {"path": "/version/ok", "equals": true},
-      {"path": "/version/stdout", "equals": "{\"protocol\":1,\"version\":\"0.1.0\"}\n"},
+      {"path": "/version/stdout", "equals": "{\"protocol\":1,\"version\":\"21.0.0\"}\n"},
       {"path": "/version/stderr", "equals": ""},
       {"path": "/version/exitCode", "equals": 0},
-      {"path": "/version/value", "equals": {"protocol": 1, "version": "0.1.0"}},
+      {"path": "/version/value", "equals": {"protocol": 1, "version": "21.0.0"}},
       {"path": "/protocol/ok", "equals": false},
       {"path": "/protocol/stdout", "equals": "not json"},
       {"path": "/protocol/stderr", "equals": ""},
@@ -83,7 +83,7 @@
   "execution": {
     "successPaths": ["/fileArgument", "/renamedExecutable"],
     "assertions": [
-      {"path": "/renamedExecutable", "equals": {"ok": true, "stdout": "{\"protocol\":1,\"version\":\"0.1.0\"}\n", "stderr": "", "exitCode": 0}},
+      {"path": "/renamedExecutable", "equals": {"ok": true, "stdout": "{\"protocol\":1,\"version\":\"21.0.0\"}\n", "stderr": "", "exitCode": 0}},
       {"path": "/fileArgument/ok", "equals": true},
       {"path": "/fileArgument/exitCode", "equals": 0},
       {"path": "/fileArgument/stdout", "equals": "{\"protocol\":1,\"acyclic\":true,\"nodes\":3,\"edges\":2}\n"},
