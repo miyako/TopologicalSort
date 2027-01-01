@@ -40,7 +40,7 @@ compiled-host acceptance and the signing gates from `release-policy.json`.
 
 | Command | Output |
 | --- | --- |
-| `toposort --version` | `{"protocol":1,"version":"21.0.0"}` |
+| `toposort --version` | `{"protocol":1,"version":"21.0.1"}` |
 
 ## Tests
 

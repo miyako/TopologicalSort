@@ -1,6 +1,6 @@
 {
   "name": "TopologicalSort",
-  "version": "21.0.0",
+  "version": "21.0.1",
   "private": true,
   "description": "Topological sort of a DAG with Kahn's algorithm",
   "license": "MIT",

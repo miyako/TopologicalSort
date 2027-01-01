@@ -144,7 +144,7 @@ class ContractTests:
             return result, payload
 
     def test_version(self):
-        self.assert_result(["--version"], 0, b'{"protocol":1,"version":"21.0.0"}\n', b"")
+        self.assert_result(["--version"], 0, b'{"protocol":1,"version":"21.0.1"}\n', b"")
 
     def test_sort_json(self):
         result, payload = self.run_sort(
