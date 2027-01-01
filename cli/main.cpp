@@ -31,7 +31,7 @@
 #endif
 
 namespace {
-constexpr const char* kVersion = "0.1.0";
+constexpr const char* kVersion = "21.0.0";
 constexpr std::size_t kMax = 0x7fffffff;     // nodes and edges
 constexpr std::size_t kGrain = 1u << 16;     // edges in a level before threads pay off
 

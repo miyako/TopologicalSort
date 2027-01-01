@@ -1,5 +1,12 @@
 # TopologicalSort
 
+## Approved 4D component migration
+
+- The root `Info.plist` is authoritative at `21.0.0`; its `CFBundleShortVersionString` and `CFBundleVersion` must match `template.json` and `package.json`.
+- Release archives use `<name>.4dbase/Contents/`, including `Contents/Info.plist`, `Contents/Resources/`, `Contents/Libraries/`, and `Contents/<name>.4DZ`. Source component folders retain their original project layout.
+- **Build** is the only release dispatch. Its `mode` input defaults to `patch`; the integrated bump job reads the plist, commits and pushes synchronized source, and preflight/build/publication use the resulting SHA and prefix-free tag. `bump-version.yml` is retired. Earlier text describing a separate Bump workflow or an old package layout is superseded by this contract.
+
+
 A 4D component (CLI-backed, from miyako/4d-component-template) that runs Kahn's
 topological sort in C++17. API: [DAG](component/TopologicalSort/Documentation/Classes/DAG.md).
 
@@ -33,7 +40,7 @@ compiled-host acceptance and the signing gates from `release-policy.json`.
 
 | Command | Output |
 | --- | --- |
-| `toposort --version` | `{"protocol":1,"version":"0.1.0"}` |
+| `toposort --version` | `{"protocol":1,"version":"21.0.0"}` |
 
 ## Tests
 
@@ -42,7 +49,7 @@ python3 -m unittest discover -s tests -v
 python3 tests/check_toposort.py build/macos-arm64/toposort
 python3 scripts/test_4d.py --root . --tool4d <tool4d>
 python3 scripts/compile_component.py --root . --tool4d <tool4d>
-python3 scripts/package_component.py --root . --repository miyako/TopologicalSort --tag 0.1.0 --unpack-test
+python3 scripts/package_component.py --root . --repository miyako/TopologicalSort --tag 21.0.0 --unpack-test
 ```
 
 ## Release conventions
@@ -52,7 +59,7 @@ They are independent of [Follow 4D version](https://blog.4d.com/follow-4d-versio
 host-aligned tags such as `20.2.3` for LTS and `20R3.2` for R releases.
 
 ```json
-{"tag": "0.1.0"}
+{"tag": "21.0.0"}
 ```
 
 Signing follows `release-policy.json`; the six Apple secret names are set through
