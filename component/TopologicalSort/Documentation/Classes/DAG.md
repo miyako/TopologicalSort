@@ -58,7 +58,7 @@ do not depend on each other, so a host can dispatch them to preemptive workers.
 ## Version
 
 `version()` runs `toposort --version` and returns
-`{"protocol":1,"version":"21.0.1"}` in `value` on success.
+`{"protocol":1,"version":"21.0.2"}` in `value` on success.
 
 ## Errors
 

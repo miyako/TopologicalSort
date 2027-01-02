@@ -6,6 +6,6 @@
   "cli": "toposort",
   "language": "cpp",
   "feature": "Topological sort of a DAG with Kahn's algorithm",
-  "version": "21.0.1",
+  "version": "21.0.2",
   "feature_class": "DAG"
 }

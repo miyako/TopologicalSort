@@ -40,7 +40,7 @@ compiled-host acceptance and the signing gates from `release-policy.json`.
 
 | Command | Output |
 | --- | --- |
-| `toposort --version` | `{"protocol":1,"version":"21.0.1"}` |
+| `toposort --version` | `{"protocol":1,"version":"21.0.2"}` |
 
 ## Tests
 
@@ -59,7 +59,7 @@ They are independent of [Follow 4D version](https://blog.4d.com/follow-4d-versio
 host-aligned tags such as `20.2.3` for LTS and `20R3.2` for R releases.
 
 ```json
-{"tag": "21.0.1"}
+{"tag": "21.0.2"}
 ```
 
 Signing follows `release-policy.json`; the six Apple secret names are set through
