@@ -128,7 +128,9 @@ class ReleaseRefTests(unittest.TestCase):
         self.assertIn("  bump:\n", release)
         self.assertIn("    needs: bump\n", release)
         self.assertIn("ref: ${{ needs.bump.outputs.source_sha }}", release)
-        self.assertIn("GITHUB_SHA: ${{ needs.bump.outputs.source_sha }}", release)
+        self.assertIn("SOURCE_SHA: ${{ needs.bump.outputs.source_sha }}", release)
+        # GitHub ignores workflow env assignments to reserved GITHUB_* names.
+        self.assertNotIn("GITHUB_SHA: ${{ needs.bump.outputs.source_sha }}", release)
         self.assertNotIn("bump-version.yml", release)
         self.assertIn('scripts/release_source.py --repository "$GITHUB_REPOSITORY" preflight', release)
         self.assertIn("branches: ['**']", ci)

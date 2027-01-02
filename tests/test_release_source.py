@@ -134,6 +134,19 @@ class ReleaseSourceTests(unittest.TestCase):
                 self.assertEqual(before, self.state())
         self.available.assert_not_called()
 
+    def test_bumped_source_sha_replaces_the_generated_dispatch_sha(self):
+        # A workflow cannot override the runner-provided GITHUB_SHA, so a job
+        # that checks out a commit created earlier in the same run passes it as
+        # SOURCE_SHA; the generated value still points at the dispatch commit.
+        revision = self.git("rev-parse", "HEAD")
+        env = self.env(SOURCE_SHA=revision, GITHUB_SHA="a" * 40)
+        self.assertEqual(release_source.dispatch_source(self.root, env),
+                         (env["GITHUB_REF"], revision))
+        with self.assertRaisesRegex(ValueError, "immutable dispatch SHA"):
+            release_source.dispatch_source(self.root, self.env(SOURCE_SHA="a" * 40))
+        with self.assertRaisesRegex(ValueError, "full normalized source SHA"):
+            release_source.dispatch_source(self.root, self.env(SOURCE_SHA="abc1234"))
+
     def test_dispatch_rejects_wrong_head_invalid_sha_events_and_nonbranches(self):
         invalid = [
             {"GITHUB_SHA": "0" * 40}, {"GITHUB_SHA": "abc1234"},

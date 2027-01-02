@@ -49,7 +49,7 @@ python3 -m unittest discover -s tests -v
 python3 tests/check_toposort.py build/macos-arm64/toposort
 python3 scripts/test_4d.py --root . --tool4d <tool4d>
 python3 scripts/compile_component.py --root . --tool4d <tool4d>
-python3 scripts/package_component.py --root . --repository miyako/TopologicalSort --tag 21.0.0 --unpack-test
+python3 scripts/package_component.py --root . --repository miyako/TopologicalSort --tag 21.0.1 --unpack-test
 ```
 
 ## Release conventions
@@ -59,7 +59,7 @@ They are independent of [Follow 4D version](https://blog.4d.com/follow-4d-versio
 host-aligned tags such as `20.2.3` for LTS and `20R3.2` for R releases.
 
 ```json
-{"tag": "21.0.0"}
+{"tag": "21.0.1"}
 ```
 
 Signing follows `release-policy.json`; the six Apple secret names are set through

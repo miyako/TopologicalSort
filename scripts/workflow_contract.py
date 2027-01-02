@@ -345,6 +345,13 @@ def validate(root=ROOT):
             require("continue-on-error" not in job, "job failure bypass prohibited")
             for step in job.get("steps", []):
                 require("continue-on-error" not in step, "step failure bypass prohibited")
+                # The runner writes the reserved GITHUB_* variables itself and
+                # ignores a workflow env assignment to those names, so a step
+                # that needs a revision other than the dispatch SHA must pass
+                # it through a non-reserved variable such as SOURCE_SHA.
+                require("GITHUB_SHA" not in (job.get("env") or {})
+                        and "GITHUB_SHA" not in (step.get("env") or {}),
+                        "workflows cannot override the runner-provided GITHUB_SHA")
                 if step.get("uses") == "actions/checkout@v4":
                     expected_ref = ("${{ inputs.source_sha || github.sha }}" if name == "ci" else
                                     "${{ github.sha }}" if job_name in {"bump", "regenerate"} else
@@ -384,7 +391,7 @@ def validate(root=ROOT):
         "windows_signing": "${{ steps.signing_policy.outputs.windows_signing }}"},
         "preflight outputs must identify the dispatch SHA/source version/policy")
     source = command(version, "release_source.py --repository")[1]
-    require(source.get("id") == "source" and source.get("env") == {"GH_TOKEN": "${{ github.token }}", "GITHUB_SHA": "${{ needs.bump.outputs.source_sha }}"},
+    require(source.get("id") == "source" and source.get("env") == {"GH_TOKEN": "${{ github.token }}", "SOURCE_SHA": "${{ needs.bump.outputs.source_sha }}"},
             "preflight must check authenticated remote availability")
     bump_job = build["jobs"]["bump"]
     bump_guard = bump_job["steps"][0]

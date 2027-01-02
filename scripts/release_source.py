@@ -20,7 +20,12 @@ def git(root, *arguments):
 
 def dispatch_source(root, env=None):
     env = os.environ if env is None else env
-    ref, revision = env.get("GITHUB_REF", ""), env.get("GITHUB_SHA", "")
+    ref = env.get("GITHUB_REF", "")
+    # The runner sets GITHUB_SHA itself for every step and ignores a workflow
+    # `env:` assignment to a reserved GITHUB_* name. A job that checks out a
+    # commit created earlier in the same run (the bump job output) must
+    # therefore pass that revision through SOURCE_SHA instead.
+    revision = env.get("SOURCE_SHA") or env.get("GITHUB_SHA", "")
     if env.get("GITHUB_EVENT_NAME") != "workflow_dispatch" or not ref.startswith("refs/heads/"):
         raise ValueError("release actions require an explicitly selected branch dispatch")
     git(root, "check-ref-format", ref)
